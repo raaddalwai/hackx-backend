@@ -60,9 +60,9 @@ def init_ee():
         sa_key = os.environ.get("GEE_SERVICE_ACCOUNT_KEY")
         if sa_key:
             # Running on Render (or any server with the env var set)
-            key_data = json.loads(sa_key)
+            key_dict = json.loads(sa_key)
             credentials = ee.ServiceAccountCredentials(
-                key_data["client_email"], key_data=key_data
+                key_dict["client_email"], key_data=sa_key
             )
             ee.Initialize(credentials=credentials, project='satellite-insight-engine')
             logger.info("Earth Engine initialized with service account credentials.")
