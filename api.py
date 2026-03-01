@@ -8,6 +8,8 @@ Wraps classify_water.py pipeline and exposes:
 
 import uuid
 import logging
+import os
+import json
 from datetime import datetime
 
 import ee
@@ -36,7 +38,12 @@ app = FastAPI(title="AQUILA Climate Intelligence API", version="1.0.0")
 # CORS — allow Vite dev server and any localhost port
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174", "http://localhost:3000", "*"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:3000",
+        "https://hackx-frontend-pi.vercel.app",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -50,8 +57,19 @@ JOB_CACHE: dict = {}
 # ---------------------------------------------------------------------------
 def init_ee():
     try:
-        ee.Initialize(project='satellite-insight-engine')
-        logger.info("Earth Engine initialized successfully.")
+        sa_key = os.environ.get("GEE_SERVICE_ACCOUNT_KEY")
+        if sa_key:
+            # Running on Render (or any server with the env var set)
+            key_data = json.loads(sa_key)
+            credentials = ee.ServiceAccountCredentials(
+                key_data["client_email"], key_data=key_data
+            )
+            ee.Initialize(credentials=credentials, project='satellite-insight-engine')
+            logger.info("Earth Engine initialized with service account credentials.")
+        else:
+            # Local development — uses Application Default Credentials
+            ee.Initialize(project='satellite-insight-engine')
+            logger.info("Earth Engine initialized with default credentials.")
     except Exception as e:
         logger.error(f"EE init failed: {e}. Please ensure credentials are valid.")
 
