@@ -1,0 +1,42 @@
+# Web Framework & API
+fastapi
+uvicorn
+pydantic
+python-multipart
+
+# Geospatial Stack
+earthengine-api
+geemap
+geopandas
+rasterio
+shapely
+osmnx
+geopy
+fiona
+pyproj
+
+# Data Science & ML
+pandas
+numpy
+scipy
+scikit-learn
+xgboost
+
+# Database & Storage
+psycopg2-binary
+redis
+
+# Async Tasks
+celery
+
+# UI & Visualization
+streamlit
+matplotlib
+folium
+
+# Utilities
+PyYAML
+requests
+python-dotenv
+tqdm
+

@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # 1. API Layer
+  fastapi:
+    build: .
+    command: uvicorn satellite_insight_engine.api.main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=postgresql://ps06_user:securepassword@db:5432/satellite_engine_db
+    depends_on:
+      - db
+      - redis
+
+  # 2. Interactive Enterprise Dashboard
+  dashboard:
+    build: .
+    command: streamlit run satellite_insight_engine/dashboard/main_dashboard.py
+    volumes:
+      - .:/app
+    ports:
+      - "8501:8501"
+    environment:
+      - API_URL=http://fastapi:8000
+    depends_on:
+      - fastapi
+
+  # 3. Distributed Task Scheduler (Celery Workers)
+  celery_worker:
+    build: .
+    command: celery -A satellite_insight_engine.celery_app worker --loglevel=info
+    volumes:
+      - .:/app
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/1
+    depends_on:
+      - redis
+      - db
+
+  # 4. Message Broker & Cache Layer
+  redis:
+    image: redis:7.0-alpine
+    ports:
+      - "6379:6379"
+
+  # 5. Spatial State Management (PostgreSQL/PostGIS)
+  db:
+    image: postgis/postgis:15-3.3-alpine
+    environment:
+      POSTGRES_USER: ps06_user
+      POSTGRES_PASSWORD: securepassword
+      POSTGRES_DB: satellite_engine_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
